@@ -17,15 +17,16 @@ def load_data():
     if not found:
         raise FileNotFoundError("No file starting with clean_tourism was found in the repository")
     path = found[0]
-    try:
-        return pd.read_csv(path)
-    except Exception:
+    with open(path, "rb") as f:
+        start = f.read(2)
+    if start == b"PK":
         return pd.read_excel(path)
+    return pd.read_csv(path)
 
 @st.cache_resource
 def train_model():
     data = load_data()
-    model = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)
+    model = RandomForestClassifier(n_estimators=60, min_samples_leaf=5, random_state=42, n_jobs=-1)
     model.fit(data[features], data["VisitModeName"])
     return model
 
