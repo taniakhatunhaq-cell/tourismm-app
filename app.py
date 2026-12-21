@@ -1,3 +1,5 @@
+import os
+import glob
 import streamlit as st
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
@@ -10,7 +12,15 @@ features = ["VisitYear", "VisitMonth", "ContinentId", "RegionId", "CountryId", "
 
 @st.cache_data
 def load_data():
-    return pd.read_csv("clean_tourism.csv")
+    base = os.path.dirname(os.path.abspath(__file__))
+    found = sorted(glob.glob(os.path.join(base, "clean_tourism*")))
+    if not found:
+        raise FileNotFoundError("No file starting with clean_tourism was found in the repository")
+    path = found[0]
+    try:
+        return pd.read_csv(path)
+    except Exception:
+        return pd.read_excel(path)
 
 @st.cache_resource
 def train_model():
